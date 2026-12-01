@@ -16,6 +16,8 @@ if settings.DATABASE_URL.startswith("sqlite"):
 else:
     engine_kwargs["pool_size"] = settings.DB_POOL_SIZE
     engine_kwargs["max_overflow"] = settings.DB_MAX_OVERFLOW
+    if "psycopg" in settings.DATABASE_URL:
+        engine_kwargs["connect_args"] = {"prepare_threshold": None}
 
 engine = create_engine(settings.DATABASE_URL, **engine_kwargs)
 
