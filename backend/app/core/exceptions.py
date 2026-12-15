@@ -1,8 +1,12 @@
+import logging
+
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+
+logger = logging.getLogger(__name__)
 
 
 class AppException(Exception):
@@ -82,7 +86,8 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(SQLAlchemyError)
-    async def sqlalchemy_error_handler(_: Request, __: SQLAlchemyError) -> JSONResponse:
+    async def sqlalchemy_error_handler(_: Request, exc: SQLAlchemyError) -> JSONResponse:
+        logger.exception("Unhandled SQLAlchemyError: %s", exc)
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={"detail": "A database error occurred.", "code": "DATABASE_ERROR"},
